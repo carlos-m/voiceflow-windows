@@ -1,0 +1,49 @@
+# Build output
+bin/
+obj/
+artifacts/
+.vs/
+TestResults/
+*.msix
+*.appx
+*.msixbundle
+*.nupkg
+*.snk
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local configuration and logs
+*.log
+transcripts.log
+settings.local.json
+appsettings.local.json
+.env
+.env.*
+launchSettings.json
+
+# Certificates and keys: never commit signing material
+*.pfx
+*.p12
+*.cer
+*.jks
+*.keystore
+*.pem
+*.key
+
+# Local captures, models and archives
+*.wav
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tar.bz2
+models/
+last-audio*
+dist/

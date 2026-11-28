@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>VoiceFlow.AI</RootNamespace>
+    <AssemblyName>VoiceFlow.AI</AssemblyName>
+    <Description>Provider-independent text enhancement adapters for VoiceFlow.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VoiceFlow.Core\VoiceFlow.Core.csproj" />
+  </ItemGroup>
+</Project>
