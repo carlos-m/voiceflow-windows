@@ -1,15 +1,15 @@
 # VoiceFlow
 
-[⬇️ **Descargar VoiceFlow Windows (ZIP portable)**](https://github.com/carlos-m/voiceflow-windows/releases/latest/download/VoiceFlow-Windows-0.1.0-portable.zip)
+[⬇️ **Descargar VoiceFlow Windows (ZIP portable)**](https://github.com/carlos-m/voiceflow-windows/releases/latest/download/VoiceFlow-Windows-0.1.1-portable.zip)
 
 - ZIP portable (~90 MB), Windows 10 19041+ x64.
 - Incluye .NET 10; no requiere instalar el runtime ni Visual Studio.
 - El modelo Whisper (181 MB) se descarga la primera vez que uses el dictado.
 - No incluye claves ni ajustes personales: la IA es opcional y se configura en la app.
-- SHA-256 del ZIP: `d7dcb89bdfbba7871398183902bf4cb1fc94c4bc324ceb4d95347c0eda5a647a`
+- SHA-256 del ZIP: `dcaa8f0c0adb7615343c1b46e9c35d62d736fb364b9b7d0426ef982e11b74c92`
 
 > El enlace apunta a la release de este repositorio. El ZIP se publica como
-> `VoiceFlow-Windows-0.1.0-portable.zip` (ver `PUBLISHING.md`).
+> `VoiceFlow-Windows-0.1.1-portable.zip` (ver `PUBLISHING.md`).
 
 ¿Android? [Descargar VoiceFlow Android](https://github.com/carlos-m/voiceflow-android/releases/latest)
 

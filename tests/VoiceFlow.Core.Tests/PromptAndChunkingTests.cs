@@ -30,6 +30,14 @@ public sealed class PromptAndChunkingTests
     }
 
     [Fact]
+    public void ClarityPrompt_TreatsFalseStartsAsDisfluencyAndForbidsEllipsisPlaceholders()
+    {
+        Assert.Contains("Disfluency is not a reading", TextEnhancementProfiles.ClarityPrompt);
+        Assert.Contains("The marker can also follow a filler", TextEnhancementProfiles.ClarityPrompt);
+        Assert.Contains("never use an ellipsis or a dash to stand for words you deleted", TextEnhancementProfiles.ClarityPrompt);
+    }
+
+    [Fact]
     public void PromptComposer_WrapsTranscriptAsData()
     {
         var profile = TextEnhancementProfiles.Get(TextEnhancementProfiles.StandardId);

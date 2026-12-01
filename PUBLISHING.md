@@ -63,15 +63,15 @@ Get-ChildItem dist\windows-portable\runtimes -Directory |
 Get-ChildItem dist\windows-portable -Recurse -Filter *.pdb -File | Remove-Item -Force
 
 Compress-Archive -Path dist\windows-portable\* `
-  -DestinationPath dist\VoiceFlow-Windows-0.1.0-portable.zip -Force
+  -DestinationPath dist\VoiceFlow-Windows-0.1.1-portable.zip -Force
 
-gh release create v0.1.0 dist\VoiceFlow-Windows-0.1.0-portable.zip `
-  --title "VoiceFlow Windows 0.1.0" `
+gh release create v0.1.1 dist\VoiceFlow-Windows-0.1.1-portable.zip `
+  --title "VoiceFlow Windows 0.1.1" `
   --notes "ZIP portable autocontenido. Requiere Windows 10 19041+ x64; incluye .NET 10."
 ```
 
 Después, sustituye `TU_USUARIO` y el nombre del repositorio en `README.md`. El enlace
-`releases/latest/download/VoiceFlow-Windows-0.1.0-portable.zip` funcionará cuando el asset exista.
+`releases/latest/download/VoiceFlow-Windows-0.1.1-portable.zip` funcionará cuando el asset exista.
 
 ## Compilar tras clonar
 
