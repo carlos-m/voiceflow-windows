@@ -290,7 +290,7 @@ public sealed class SelectionEditTests
     [Fact]
     public async Task PromptCarriesSelectionInstructionLocaleAndVocabulary()
     {
-        var (controller, settings, speech, ai, _, _, _) = Create(selectedText: "Hola mundo");
+        var (controller, settings, speech, ai, _, _, _) = Create(selectedText: "Hola mundo, revisa Contoso");
         settings.Current.Speech.Language = "es-ES";
         settings.Current.Ai.Vocabulary = ["Contoso"];
         ai.Enhancer = new FakeEnhancer(_ => "Hola.");
@@ -306,7 +306,7 @@ public sealed class SelectionEditTests
         Assert.Contains("Contoso", request.Text);
         Assert.Contains("preserve the language and regional variety of the selected text", request.Text);
         Assert.Contains("If the instruction asks to translate", request.Text);
-        Assert.Equal("Hola mundo", request.Transcript);
+        Assert.Equal("Hola mundo, revisa Contoso", request.Transcript);
     }
 
     [Fact]

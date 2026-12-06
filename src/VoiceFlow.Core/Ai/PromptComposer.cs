@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using VoiceFlow.Core.Speech;
 using VoiceFlow.Core.Text;
 
@@ -70,12 +71,8 @@ public static class PromptComposer
             builder.AppendLine();
         }
 
-        var terms = vocabulary?
-            .Select(term => term?.Trim())
-            .Where(term => !string.IsNullOrWhiteSpace(term))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-        if (terms is { Length: > 0 })
+        var terms = SelectRelevantVocabulary(selection + "\n" + spoken, vocabulary);
+        if (terms.Count > 0)
         {
             builder.AppendLine(
                 "Preferred spelling for names and terms: when a word clearly refers to one of these, "
@@ -134,12 +131,8 @@ public static class PromptComposer
             builder.AppendLine();
         }
 
-        var terms = vocabulary?
-            .Select(term => term?.Trim())
-            .Where(term => !string.IsNullOrWhiteSpace(term))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-        if (terms is { Length: > 0 })
+        var terms = SelectRelevantVocabulary(text, vocabulary);
+        if (terms.Count > 0)
         {
             builder.AppendLine(
                 "Preferred spelling for names and terms: when a word clearly refers to one of these, "
@@ -180,6 +173,84 @@ public static class PromptComposer
     /// Locale guidance for the correction model. Only the language configured for speech is used;
     /// VoiceFlow never sends geolocation or device region data.
     /// </summary>
+    /// <summary>
+    /// Sends only the vocabulary terms that appear, or nearly appear, in the text. Sending the full
+    /// personal list (often 200 terms) makes small models focus on the vocabulary and stop applying
+    /// self-corrections; a short relevant list keeps the correction behaviour.
+    /// </summary>
+    public static IReadOnlyList<string> SelectRelevantVocabulary(
+        string text,
+        IReadOnlyList<string>? vocabulary,
+        int maxTerms = 30,
+        int maxCharacters = 400)
+    {
+        if (string.IsNullOrWhiteSpace(text) || vocabulary is null || vocabulary.Count == 0)
+        {
+            return Array.Empty<string>();
+        }
+
+        var tokens = Tokenize(text);
+        if (tokens.Count == 0)
+        {
+            return Array.Empty<string>();
+        }
+
+        maxTerms = Math.Clamp(maxTerms, 0, 200);
+        maxCharacters = Math.Clamp(maxCharacters, 0, 4000);
+        var result = new List<string>();
+        var characters = 0;
+
+        foreach (var raw in vocabulary)
+        {
+            var term = raw?.Trim();
+            if (string.IsNullOrWhiteSpace(term))
+            {
+                continue;
+            }
+
+            var termTokens = Tokenize(term);
+            if (termTokens.Count == 0)
+            {
+                continue;
+            }
+
+            var matches = termTokens.Any(termToken => tokens.Any(word =>
+                word.Equals(termToken, StringComparison.OrdinalIgnoreCase)
+                || (termToken.Length >= 4 && word.Length >= 4
+                    && (word.StartsWith(termToken[..4], StringComparison.OrdinalIgnoreCase)
+                        || termToken.StartsWith(word[..4], StringComparison.OrdinalIgnoreCase)))));
+            if (!matches)
+            {
+                continue;
+            }
+
+            if (result.Contains(term, StringComparer.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var added = term.Length + (result.Count == 0 ? 0 : 2);
+            if (result.Count >= maxTerms || characters + added > maxCharacters)
+            {
+                break;
+            }
+
+            result.Add(term);
+            characters += added;
+        }
+
+        return result;
+    }
+
+    private static HashSet<string> Tokenize(string text)
+    {
+        return Regex.Matches(text.ToLowerInvariant(), @"[\p{L}\p{N}]+")
+            .Cast<Match>()
+            .Select(match => match.Value)
+            .Where(token => token.Length >= 2)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
     public static string? BuildLanguageHint(SpeechLanguage? language)
     {
         if (language is null)

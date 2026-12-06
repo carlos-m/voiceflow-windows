@@ -34,6 +34,7 @@ public sealed class PromptAndChunkingTests
     {
         Assert.Contains("Disfluency is not a reading", TextEnhancementProfiles.ClarityPrompt);
         Assert.Contains("The marker can also follow a filler", TextEnhancementProfiles.ClarityPrompt);
+        Assert.Contains("A tag question after a proposal is also a self-correction", TextEnhancementProfiles.ClarityPrompt);
         Assert.Contains("never use an ellipsis or a dash to stand for words you deleted", TextEnhancementProfiles.ClarityPrompt);
     }
 
@@ -128,7 +129,7 @@ public sealed class PromptAndChunkingTests
         Assert.DoesNotContain("Preferred spelling", without.Text);
 
         var with = PromptComposer.Create(
-            "hola",
+            "hola Contoso, revisa Fabrikam",
             profile,
             vocabulary: [" Contoso ", "Fabrikam", "CONTOSO", " "]);
 
@@ -137,6 +138,18 @@ public sealed class PromptAndChunkingTests
         Assert.DoesNotContain("CONTOSO", with.Text);
         Assert.Contains("<transcript>", with.Text);
         Assert.Contains("hola", with.Text);
+    }
+
+    [Fact]
+    public void PromptComposer_DropsIrrelevantVocabularySoSelfCorrectionsRemain()
+    {
+        var message = PromptComposer.BuildUserMessage(
+            "¿Oye que tal si nos juntamos el martes? No mejor el viernes",
+            vocabulary: ["BioCatch", "QBR", "Trust", "Network"]);
+
+        Assert.DoesNotContain("Preferred spelling", message);
+        Assert.DoesNotContain("BioCatch", message);
+        Assert.DoesNotContain("QBR", message);
     }
 
     [Fact]

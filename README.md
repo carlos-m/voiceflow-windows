@@ -1,15 +1,15 @@
 # VoiceFlow
 
-[⬇️ **Descargar VoiceFlow Windows (ZIP portable)**](https://github.com/carlos-m/voiceflow-windows/releases/latest/download/VoiceFlow-Windows-0.1.1-portable.zip)
+[⬇️ **Descargar VoiceFlow Windows (ZIP portable)**](https://github.com/carlos-m/voiceflow-windows/releases/latest/download/VoiceFlow-Windows-0.1.2-portable.zip)
 
 - ZIP portable (~90 MB), Windows 10 19041+ x64.
 - Incluye .NET 10; no requiere instalar el runtime ni Visual Studio.
 - El modelo Whisper (181 MB) se descarga la primera vez que uses el dictado.
 - No incluye claves ni ajustes personales: la IA es opcional y se configura en la app.
-- SHA-256 del ZIP: `dcaa8f0c0adb7615343c1b46e9c35d62d736fb364b9b7d0426ef982e11b74c92`
+- SHA-256 del ZIP: `82d90b2e048fe136261262f87d6ba1dd7ef0bcea609f0eddac119438d769ec4e`
 
 > El enlace apunta a la release de este repositorio. El ZIP se publica como
-> `VoiceFlow-Windows-0.1.1-portable.zip` (ver `PUBLISHING.md`).
+> `VoiceFlow-Windows-0.1.2-portable.zip` (ver `PUBLISHING.md`).
 
 ¿Android? [Descargar VoiceFlow Android](https://github.com/carlos-m/voiceflow-android/releases/latest)
 
@@ -99,7 +99,7 @@ selection first.
 | MSIX package with package identity | ✅ built (26 MB; Vulkan + CPU runtimes; model downloaded separately); dev registration verified |
 | OpenCode Go | ✅ working with the Go-entitled key; opt-in acknowledgment; measured end-to-end |
 
-**278 automated tests pass** (Core 208, AI 39, Windows 14, Speech 17, including a real Spanish
+**280 automated tests pass** (Core 210, AI 39, Windows 14, Speech 17, including a real Spanish
 text-to-speech → Whisper transcription test, selection-edit doubles and the pure shortcut gesture
 state machine). A headless self-test additionally verifies real
 microphone capture, real focus restoration, real Ctrl+V insertion, clipboard preservation, hotkey
@@ -223,7 +223,9 @@ reports generated locally (not versioned).
   profile. Rules apply only to dictation: voice editing of a selection always uses `selection-edit`.
   The opt-in journal records the target application and the resolved profile for every dictation.
 * **One correction prompt for every provider**, kept in `VoiceFlow.Core`, with a personal vocabulary
-  list for company names, brands and technical terms that the recognizer may mishear. Clarity,
+  list for company names, brands and technical terms that the recognizer may mishear. Only the
+  terms that appear or nearly appear in the text are sent (max. 30), so the list cannot drown out
+  the correction rules for small models. Clarity,
   Faithful and Selection-edit also tell the model to keep English technical terms exactly as dictated
   and never translate or castilianize them. The correction request disables model "thinking" on
   OpenCode Go: reasoning models otherwise spend the whole token budget deliberating and return an
@@ -265,7 +267,7 @@ src/VoiceFlow.Speech          local Whisper (whisper.cpp) + model installer
 src/VoiceFlow.Windows         hotkey, focus, clipboard, SendInput, credentials, settings, logging
 src/VoiceFlow.App             WinForms/Win32 tray shell, indicator, settings window
 tools/VoiceFlow.Diagnostics   diagnostic UI and --self-test
-tests/                        278 xUnit tests
+tests/                        280 xUnit tests
 packaging/                    AppxManifest + generated assets
 build/                        Build.ps1, Package.ps1, RunDev.ps1, Get-WhisperModels.ps1
 docs/                         environment, speech, API, architecture, installation, troubleshooting

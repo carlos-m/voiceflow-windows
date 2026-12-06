@@ -42,14 +42,8 @@ internal static class PromptCheck
         // correction. This is a diagnostic path; the corrected text still goes through the adapter.
         var userMessage = PromptComposer.BuildUserMessage(
             raw,
-            PromptComposer.BuildLanguageHint(SpeechLanguage.SpanishSpain));
-        var vocabulary = Environment.GetEnvironmentVariable("VF_VOCAB");
-        if (!string.IsNullOrWhiteSpace(vocabulary))
-        {
-            userMessage =
-                "Vocabulario del usuario: cuando un nombre o término suene parecido a uno de estos, "
-                + "escribe exactamente esta forma: " + vocabulary + ".\n\n" + userMessage;
-        }
+            PromptComposer.BuildLanguageHint(SpeechLanguage.SpanishSpain),
+            vocabulary: ParseVocabulary(Environment.GetEnvironmentVariable("VF_VOCAB")));
 
         var payload = new Dictionary<string, object?>
         {
@@ -140,5 +134,17 @@ internal static class PromptCheck
         var body = await response.Content.ReadAsStringAsync(CancellationToken.None).ConfigureAwait(false);
         File.WriteAllText(outputPath, body);
         return response.IsSuccessStatusCode ? 0 : 1;
+    }
+
+    private static IReadOnlyList<string> ParseVocabulary(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return Array.Empty<string>();
+        }
+
+        return value.Split(
+            ',',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 }
