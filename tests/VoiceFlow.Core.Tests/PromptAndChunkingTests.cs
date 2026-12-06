@@ -35,6 +35,7 @@ public sealed class PromptAndChunkingTests
         Assert.Contains("Disfluency is not a reading", TextEnhancementProfiles.ClarityPrompt);
         Assert.Contains("The marker can also follow a filler", TextEnhancementProfiles.ClarityPrompt);
         Assert.Contains("A tag question after a proposal is also a self-correction", TextEnhancementProfiles.ClarityPrompt);
+        Assert.Contains("A plain \"no, mejor <alternative>\" is also a self-correction", TextEnhancementProfiles.ClarityPrompt);
         Assert.Contains("never use an ellipsis or a dash to stand for words you deleted", TextEnhancementProfiles.ClarityPrompt);
     }
 
