@@ -136,8 +136,8 @@ Audio never leaves the machine. The processor is built with a short language-spe
 nonsense.
 
 For long dictations the recognizer is incremental, not one-shot: `AudioChunker` buffers the live PCM
-and, from ~20 s of audio onward, cuts a chunk as soon as it sees 700 ms of silence (250 ms of the
-pause is kept as a tail so no word is clipped). A hard 30 s ceiling applies to completely pause-free
+and, from ~5 s of audio onward, cuts a chunk as soon as it sees 600 ms of silence (250 ms of the
+pause is kept as a tail so no word is clipped). A hard 10 s ceiling applies to completely pause-free
 audio, preferring the last pause. Each completed chunk is written to its own temporary WAV and
 transcribed on a background worker while capture continues; results are stored by index and joined in
 order. On stop, only the final fragment is transcribed, then the complete text goes to the AI stage

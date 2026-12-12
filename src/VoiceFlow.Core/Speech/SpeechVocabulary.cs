@@ -46,6 +46,8 @@ public static class SpeechVocabulary
         "KPI",
         "OKR",
         "QBR",
+        "IA",
+        "AI",
         "demo",
         "deck",
         "follow-up",

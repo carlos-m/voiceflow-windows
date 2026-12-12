@@ -15,7 +15,7 @@ public sealed class SpeechVocabularyTests
             "backlog", "ticket", "branch", "feature", "hotfix", "rollback", "pipeline",
             "endpoint", "payload", "framework", "cache", "query", "schema", "migration",
             "dashboard", "roadmap", "stakeholder", "KPI", "OKR", "QBR", "demo", "deck",
-            "follow-up", "onboarding", "churn", "lead",
+            "follow-up", "onboarding", "churn", "lead", "IA", "AI",
         ];
 
         foreach (var term in required)

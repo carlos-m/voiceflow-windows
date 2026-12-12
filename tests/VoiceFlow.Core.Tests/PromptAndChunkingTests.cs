@@ -30,6 +30,15 @@ public sealed class PromptAndChunkingTests
     }
 
     [Fact]
+    public void CorrectionPrompts_NormalizeTheAiAcronymWithoutTouchingThePreposition()
+    {
+        Assert.Contains("Acronym \"IA\"/\"AI\"", TextEnhancementProfiles.ClarityPrompt);
+        Assert.Contains("Acronym \"IA\"/\"AI\"", TextEnhancementProfiles.FaithfulPrompt);
+        Assert.Contains("Do not change the ordinary preposition", TextEnhancementProfiles.ClarityPrompt);
+        Assert.Contains("Do not change the ordinary preposition", TextEnhancementProfiles.FaithfulPrompt);
+    }
+
+    [Fact]
     public void ClarityPrompt_TreatsFalseStartsAsDisfluencyAndForbidsEllipsisPlaceholders()
     {
         Assert.Contains("Disfluency is not a reading", TextEnhancementProfiles.ClarityPrompt);

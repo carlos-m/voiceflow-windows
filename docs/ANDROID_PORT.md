@@ -37,7 +37,7 @@ Fecha: 2026-11-27. Segunda revisión tras descartar el teclado (IME). El objetiv
 | Perfiles por aplicación | **Concepto sí** | En Android se mapea por `packageName` (`com.whatsapp`). |
 | Vocabulario personal | **Sí** | Import/export JSON. |
 | Journal | **Sí, rediseñado** | Room/SQLite; cifrado opcional; exportación. |
-| Chunking 20/30 s | **Sí, algoritmo** | Portar; en Android además VAD. |
+| Chunking 5/10 s | **Sí, algoritmo** | Portar; en Android además VAD. |
 | Fallback a crudo | **Sí** | Misma filosofía. |
 | Adaptadores de proveedores | **Sí, reescritos** | OkHttp; mismos payloads. |
 | Indicador compacto | **Sí, rediseñado** | Burbuja Compose/Canvas. |

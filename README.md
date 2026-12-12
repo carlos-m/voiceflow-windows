@@ -166,10 +166,10 @@ reports generated locally (not versioned).
   generic prompt at ~0.48–0.56 s; Automatic also kept 3/3 but cost ~0.70 s. The product default
   stays **Fixed**; the test machine's configuration was switched to **Mixed** because the measurement
   supported it. The audio is local in every mode.
-* **Incremental transcription for long dictations.** From ~20 s onward, VoiceFlow cuts the recording
-  at natural pauses (700 ms of silence, never in the middle of a word) and transcribes each completed
-  chunk in the background while you keep speaking; a hard 30 s ceiling handles completely pause-free
-  audio. When you stop, only the last fragment is left, then the full transcript goes to the AI in a
+* **Incremental transcription for long dictations.** From ~5 s onward, VoiceFlow cuts the recording
+  at natural pauses (600 ms of silence, never in the middle of a word) and transcribes each completed
+  chunk in the background while you keep speaking; a hard 10 s ceiling handles completely pause-free
+  audio. When you stop, only the last phrase is left, then the full transcript goes to the AI in a
   single request. Short dictations still take the direct one-shot path.
 * **Locale-aware correction.** The correction request includes the configured speech locale (for
   example `es-ES`) and tells the model to use European Spanish vocabulary, spelling and punctuation.

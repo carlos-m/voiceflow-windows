@@ -1,10 +1,11 @@
 namespace VoiceFlow.Speech;
 
 /// <summary>
-/// Splits captured 16 kHz / 16-bit / mono PCM into chunks of about 20 s, cutting inside a pause once
-/// one is found, with a hard 30 s ceiling. This lets VoiceFlow transcribe completed chunks while the
-/// user keeps speaking. Cuts land in silence whenever the recording contains a pause, so words are
-/// not split; only completely pause-free audio is cut at the ceiling.
+/// Splits captured 16 kHz / 16-bit / mono PCM into chunks of about 5 s, cutting inside a pause once
+/// one is found, with a hard 10 s ceiling. This lets VoiceFlow transcribe completed chunks while the
+/// user keeps speaking, so Stop only pays for the last phrase. Cuts land in silence whenever the
+/// recording contains a pause, so words are not split; only completely pause-free audio is cut at the
+/// ceiling.
 /// </summary>
 public sealed class AudioChunker
 {
@@ -25,11 +26,11 @@ public sealed class AudioChunker
     private bool _hasSpeech;
 
     public AudioChunker(
-        int minimumSeconds = 20,
-        int maximumSeconds = 30,
-        int silenceHangoverMilliseconds = 700,
+        int minimumSeconds = 5,
+        int maximumSeconds = 10,
+        int silenceHangoverMilliseconds = 600,
         int silenceTailMilliseconds = 250,
-        double silenceRms = 0.006)
+        double silenceRms = 0.012)
     {
         _minimumBytes = minimumSeconds * BytesPerSecond;
         _maximumBytes = maximumSeconds * BytesPerSecond;

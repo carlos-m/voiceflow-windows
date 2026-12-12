@@ -13,7 +13,7 @@ public sealed class AudioChunkerTests
     [Fact]
     public void ShortDictationIsNotChunked()
     {
-        var chunker = new AudioChunker();
+        var chunker = LegacyChunker();
 
         var chunks = Feed(chunker, seconds: 5, SpeechRms);
 
@@ -26,7 +26,7 @@ public sealed class AudioChunkerTests
     [Fact]
     public void LongDictationCutsInsideThePauseInsteadOfAtTheCeiling()
     {
-        var chunker = new AudioChunker();
+        var chunker = LegacyChunker();
 
         var chunks = Feed(chunker, seconds: 21, SpeechRms);
         chunks.AddRange(Feed(chunker, seconds: 1, PauseRms));
@@ -42,7 +42,7 @@ public sealed class AudioChunkerTests
     [Fact]
     public void PauseFreeAudioCutsAtTheThirtySecondCeiling()
     {
-        var chunker = new AudioChunker();
+        var chunker = LegacyChunker();
 
         var chunks = Feed(chunker, seconds: 35, SpeechRms);
 
@@ -57,7 +57,7 @@ public sealed class AudioChunkerTests
     [Fact]
     public void CeilingCutPrefersTheLastPause()
     {
-        var chunker = new AudioChunker();
+        var chunker = LegacyChunker();
 
         var chunks = Feed(chunker, seconds: 15, SpeechRms);
         chunks.AddRange(Feed(chunker, seconds: 1, PauseRms));
@@ -75,7 +75,7 @@ public sealed class AudioChunkerTests
     [Fact]
     public void LongSilenceIsNotSentToWhisper()
     {
-        var chunker = new AudioChunker();
+        var chunker = LegacyChunker();
 
         var chunks = Feed(chunker, seconds: 35, PauseRms);
 
@@ -86,7 +86,7 @@ public sealed class AudioChunkerTests
     [Fact]
     public void BriefSpeechThenALongPauseCutsRightAfterTheSpeech()
     {
-        var chunker = new AudioChunker();
+        var chunker = LegacyChunker();
 
         var chunks = Feed(chunker, seconds: 3, SpeechRms);
         chunks.AddRange(Feed(chunker, seconds: 18, PauseRms));
@@ -99,7 +99,7 @@ public sealed class AudioChunkerTests
     [Fact]
     public void FlushDiscardsLessThanAQuarterSecond()
     {
-        var chunker = new AudioChunker();
+        var chunker = LegacyChunker();
         chunker.Append(new byte[BytesPerSecond / 10], SpeechRms);
 
         Assert.Null(chunker.Flush());
@@ -108,7 +108,7 @@ public sealed class AudioChunkerTests
     [Fact]
     public void TwoLongUtterancesProduceTwoChunks()
     {
-        var chunker = new AudioChunker();
+        var chunker = LegacyChunker();
 
         var chunks = new List<byte[]>();
         chunks.AddRange(Feed(chunker, seconds: 20, SpeechRms));
@@ -120,6 +120,56 @@ public sealed class AudioChunkerTests
         Assert.All(chunks, chunk => Assert.InRange(Seconds(chunk), 20.2, 21.3));
         Assert.Null(chunker.Flush());
     }
+
+    [Fact]
+    public void DefaultsCutAtTheFirstPauseAfterFiveSeconds()
+    {
+        var chunker = new AudioChunker();
+
+        var chunks = Feed(chunker, seconds: 6, SpeechRms);
+        chunks.AddRange(Feed(chunker, seconds: 1, PauseRms));
+
+        var chunk = Assert.Single(chunks);
+        // 6 s of speech plus the 250 ms silence tail: the rest is silence and is not transcribed.
+        Assert.Equal(6.25, Seconds(chunk), precision: 2);
+        Assert.Null(chunker.Flush());
+    }
+
+    [Fact]
+    public void DefaultsUseATenSecondCeilingForPauseFreeAudio()
+    {
+        var chunker = new AudioChunker();
+
+        var chunks = Feed(chunker, seconds: 25, SpeechRms);
+
+        Assert.Equal(2, chunks.Count);
+        Assert.All(chunks, chunk => Assert.Equal(10, Seconds(chunk), precision: 2));
+
+        var tail = chunker.Flush();
+        Assert.NotNull(tail);
+        Assert.Equal(5, Seconds(tail!), precision: 2);
+    }
+
+    [Fact]
+    public void DefaultsCutABriefPhraseAsSoonAsThePauseIsConfirmed()
+    {
+        var chunker = new AudioChunker();
+
+        var chunks = Feed(chunker, seconds: 2, SpeechRms);
+        chunks.AddRange(Feed(chunker, seconds: 4, PauseRms));
+
+        var chunk = Assert.Single(chunks);
+        // The 2 s phrase is emitted cut at the speech end, not with seconds of silence attached.
+        Assert.Equal(2, Seconds(chunk), precision: 2);
+        Assert.Null(chunker.Flush());
+    }
+
+    private static AudioChunker LegacyChunker() => new(
+        minimumSeconds: 20,
+        maximumSeconds: 30,
+        silenceHangoverMilliseconds: 700,
+        silenceTailMilliseconds: 250,
+        silenceRms: 0.006);
 
     private static double Seconds(byte[] pcm) => pcm.Length / (double)BytesPerSecond;
 

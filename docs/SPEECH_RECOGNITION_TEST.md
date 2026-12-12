@@ -172,11 +172,14 @@ in the Settings test. Both models have 0-day retention according to the Go priva
 ### 4.4 Incremental transcription for long dictations (implemented)
 
 Long dictations no longer wait for one transcription of the whole file. `AudioChunker` keeps the
-live 16 kHz PCM and, from ~20 s onward, cuts a chunk at the first 700 ms pause, keeping 250 ms of
-the pause as a tail so no word is clipped. Completely pause-free audio has a hard 30 s ceiling, and
+live 16 kHz PCM and, from ~5 s onward, cuts a chunk at the first 600 ms pause, keeping 250 ms of
+the pause as a tail so no word is clipped. Completely pause-free audio has a hard 10 s ceiling, and
 the ceiling prefers the last detected pause. Each chunk is written to its own temporary WAV and
 transcribed on a background worker while capture continues; results are joined by index. On stop
 only the final fragment is transcribed, and the full text goes to the AI in one request.
+
+> The measurements below were taken with the previous 20/30 s chunking configuration. The 5/10 s
+> defaults shorten the wait after Stop further but have not been re-measured on this machine.
 
 Measured with the `--chunk-benchmark` mode of `VoiceFlow.Diagnostics` (synthesized Spanish speech,
 16 kHz mono, 1.2 s pauses, Vulkan runtime, model warm). This run used `small-q5_1`, which was the
