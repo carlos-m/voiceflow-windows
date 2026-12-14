@@ -1,6 +1,6 @@
 # VoiceFlow
 
-[⬇️ **Descargar VoiceFlow Windows (ZIP portable)**](https://github.com/carlos-m/voiceflow-windows/releases/latest/download/VoiceFlow-Windows-0.1.3-portable.zip)
+[⬇️ **Descargar VoiceFlow Windows (ZIP portable)**](https://github.com/carlos-m/voiceflow-windows/releases/latest/download/VoiceFlow-Windows-0.1.4-portable.zip)
 
 - ZIP portable (~90 MB), Windows 10 19041+ x64.
 - Incluye .NET 10; no requiere instalar el runtime ni Visual Studio.
@@ -9,7 +9,7 @@
 - SHA-256 del ZIP: `4602fef83b98911f60d4f4bcf05c9659f961eb7c4598e3397c5ee0e1d1c1765d`
 
 > El enlace apunta a la release de este repositorio. El ZIP se publica como
-> `VoiceFlow-Windows-0.1.3-portable.zip` (ver `PUBLISHING.md`).
+> `VoiceFlow-Windows-0.1.4-portable.zip` (ver `PUBLISHING.md`).
 
 ¿Android? [Descargar VoiceFlow Android](https://github.com/carlos-m/voiceflow-android/releases/latest)
 
@@ -141,11 +141,12 @@ reports generated locally (not versioned).
   emulate the shortcut are accepted and use Toggle semantics (their injected tap has no reliable
   hold). If the hook cannot be installed (antivirus, policy), VoiceFlow falls back to
   `RegisterHotKey` in Toggle mode and tells you.
-* **A minimal, no-activate status pill.** A compact 112×28 translucent rounded rectangle (half the
-  previous size) just to the **left of the text caret** — not the mouse pointer — with per-pixel
-  alpha and a soft shadow. The caret is read with `GetGUIThreadInfo` for classic controls and with
-  a background UI Automation lookup for Chromium/Electron apps; if neither exposes one, VoiceFlow
-  falls back to the pointer. While
+* **A minimal, no-activate status pill.** A compact 76×20 translucent rounded rectangle (a third
+  smaller than the previous 112×28) just to the **left of the text caret** — not the mouse pointer —
+  with per-pixel alpha and a soft shadow. The caret is read with `GetGUIThreadInfo` for classic
+  controls and with a background UI Automation lookup for Chromium/Electron apps; when neither
+  exposes a caret, the pill anchors to the focused input's rectangle, so it always sits next to the
+  field that will receive the text. While
   listening it shows only a live audio waveform; while the AI works, a small neural pulse; completion
   is a check. Only errors expand to a larger pill with the message and a copy action. Enter or Space
   finishes and Escape cancels. Preview it without dictating: `VoiceFlow.App.exe --preview-indicator`.

@@ -400,13 +400,14 @@ Escape while listening cancels without pasting.
 
 `IndicatorForm` is a `WS_EX_NOACTIVATE` layered window rendered with `UpdateLayeredWindow`, so its
 rounded corners and soft shadow are per-pixel smooth and it never takes focus. Normal states use a
-compact 112×28 pill on a 136×44 canvas at 100% DPI (half the previous size), drawn at 90% opacity.
-Only an error expands to the full 208×52 pill so the message stays readable. It is anchored 10 px
-to the **left of the text caret** captured when dictation starts (flipping right if there is no room,
-clamped to the monitor) and stays there. `CaretLocator` uses `GetGUIThreadInfo` for classic Win32
-controls and a background UI Automation `TextPattern` lookup for Chromium, Electron and other apps
-that draw their own caret; the pointer is used only when neither exposes a caret. Listening is an
-11-bar live waveform; Initializing,
+compact 76×20 pill on a 92×30 canvas at 100% DPI (a third smaller than the previous 112×28), drawn
+at 90% opacity. Only an error expands to the full 208×52 pill so the message stays readable. It is
+anchored 8 px to the **left of the text caret** captured when dictation starts (flipping right if
+there is no room, clamped to the monitor) and stays there. `CaretLocator` uses `GetGUIThreadInfo`
+for classic Win32 controls and a background UI Automation `TextPattern` lookup for Chromium, Electron
+and other apps that draw their own caret; when neither exposes a caret it anchors to the rectangle of
+the **focused input**, so the pill always appears next to the field that will receive the text and
+never follows the mouse pointer. Listening is a 9-bar live waveform; Initializing,
 Processing and Inserting show a small neural pulse (four nodes, links and travelling packets) instead
 of text; Completed is a check. Error shows an amber alert, a short reason and a copy glyph. Animation
 runs on a 33 ms UI timer. The window fades in and out and ignores `WM_MOUSEACTIVATE`. Clicking an

@@ -6,9 +6,10 @@ using VoiceFlow.Windows;
 namespace VoiceFlow.App.UI;
 
 /// <summary>
-/// A small, no-activate status island shown to the left of the text caret while dictating. It keeps
-/// one fixed size and a slightly translucent surface. Listening is only a waveform; AI work is a
-/// neural pulse; other states show a short label. Rendered with per-pixel alpha.
+/// A small, no-activate status island shown next to the text caret (or the focused input) while
+/// dictating. It keeps one fixed size and a slightly translucent surface. Listening is only a
+/// waveform; AI work is a neural pulse; other states show a short label. Rendered with per-pixel
+/// alpha.
 /// </summary>
 public sealed class IndicatorForm : Form
 {
@@ -25,11 +26,11 @@ public sealed class IndicatorForm : Form
     private const float FullPillHeight = 52f;
     private const float FullCornerRadius = 13f;
 
-    private const float CompactCanvasWidth = 136f;
-    private const float CompactCanvasHeight = 44f;
-    private const float CompactPillWidth = 112f;
-    private const float CompactPillHeight = 28f;
-    private const float CompactCornerRadius = 8f;
+    private const float CompactCanvasWidth = 92f;
+    private const float CompactCanvasHeight = 30f;
+    private const float CompactPillWidth = 76f;
+    private const float CompactPillHeight = 20f;
+    private const float CompactCornerRadius = 6f;
 
     private const float MaxOpacity = 0.9f;
 
@@ -138,17 +139,19 @@ public sealed class IndicatorForm : Form
             _hiding = false;
             _opacity = 0f;
             _anchorVersion++;
-            var hasNativeCaret = CaretLocator.TryGetScreenPoint(targetWindow, out var caret);
-            _anchor = hasNativeCaret ? caret : Cursor.Position;
+            // The caret is exact; the focused input rectangle is the next best thing. The pointer is
+            // only a last resort for targets that expose no focus at all (e.g. a transient message).
+            var hasNativeAnchor = CaretLocator.TryGetNativeAnchor(targetWindow, out var anchor, out var isCaret);
+            _anchor = hasNativeAnchor ? anchor : Cursor.Position;
             _screenArea = Screen.FromPoint(_anchor).WorkingArea;
             _hasAnchor = true;
             UpdateScale();
             PlaceFromAnchor();
             Show();
 
-            if (!hasNativeCaret)
+            if (!hasNativeAnchor || !isCaret)
             {
-                BeginCaretLookup(targetWindow, _anchorVersion);
+                BeginAnchorLookup(targetWindow, _anchorVersion);
             }
         }
         else if (wasCompact != _compact)
@@ -308,7 +311,7 @@ public sealed class IndicatorForm : Form
         var area = _screenArea;
         var pillWidth = PillWidth * _scale;
         var pillHeight = PillHeight * _scale;
-        var gap = (_compact ? 10f : 16f) * _scale;
+        var gap = (_compact ? 8f : 16f) * _scale;
 
         // Prefer the left side of the text caret; flip to the right only when there is no room.
         var pillLeft = _anchor.X - gap - pillWidth;
@@ -334,12 +337,14 @@ public sealed class IndicatorForm : Form
     /// <summary>
     /// Modern applications draw their own caret and do not expose it to GetGUIThreadInfo. UI
     /// Automation is too slow to block the first paint, so the pill appears immediately at the
-    /// fallback position and moves to the caret when the lookup finishes.
+    /// native anchor and moves to the exact caret when the lookup finishes.
     /// </summary>
-    private void BeginCaretLookup(nint targetWindow, int version)
+    private void BeginAnchorLookup(nint targetWindow, int version)
     {
         _ = Task.Run(() =>
-                CaretLocator.TryGetUiAutomationPoint(targetWindow, out var caret) ? caret : (Point?)null)
+                CaretLocator.TryGetUiAutomationAnchor(targetWindow, out var anchor, out _)
+                    ? anchor
+                    : (Point?)null)
             .ContinueWith(
                 task =>
                 {
@@ -355,7 +360,7 @@ public sealed class IndicatorForm : Form
                             return;
                         }
 
-                        BeginInvoke(() => ApplyCaretAnchor(point, version));
+                        BeginInvoke(() => ApplyAnchor(point, version));
                     }
                     catch (InvalidOperationException)
                     {
@@ -367,11 +372,12 @@ public sealed class IndicatorForm : Form
                 TaskScheduler.Default);
     }
 
-    private void ApplyCaretAnchor(Point point, int version)
+    private void ApplyAnchor(Point point, int version)
     {
         if (version != _anchorVersion
             || !Visible
-            || _state is not (DictationState.Initializing or DictationState.Listening))
+            || _hiding
+            || _state == DictationState.Error)
         {
             return;
         }
@@ -464,7 +470,7 @@ public sealed class IndicatorForm : Form
             case DictationState.Completed:
                 if (_compact)
                 {
-                    DrawCheck(graphics, centerX, centerY, 13f);
+                    DrawCheck(graphics, centerX, centerY, 11f);
                 }
                 else
                 {
@@ -481,9 +487,9 @@ public sealed class IndicatorForm : Form
 
     private void DrawWaveform(Graphics graphics, float centerX, float centerY)
     {
-        var count = _compact ? 11 : 15;
+        var count = _compact ? 9 : 15;
         var barWidth = _compact ? 2f : 3f;
-        var gap = _compact ? 4.2f : 6.5f;
+        var gap = _compact ? 3.2f : 6.5f;
         var totalWidth = count * barWidth + (count - 1) * gap;
         var left = centerX - totalWidth / 2f;
 
@@ -495,7 +501,7 @@ public sealed class IndicatorForm : Form
             var target = (0.12 + 0.88 * Math.Abs(Math.Sin(_phase * 1.15 + i * 0.45)) * envelope) * energy;
             _levels[i] += (target - _levels[i]) * 0.3;
 
-            var height = (_compact ? 2.4f : 3.5f) + (float)_levels[i] * (_compact ? 13f : 22f);
+            var height = (_compact ? 1.8f : 3.5f) + (float)_levels[i] * (_compact ? 8.8f : 22f);
             var x = left + i * (barWidth + gap);
             var bounds = new RectangleF(x, centerY - height / 2f, barWidth, height);
             using var path = RoundedRectangle(bounds, barWidth / 2f);
@@ -510,7 +516,7 @@ public sealed class IndicatorForm : Form
     /// <summary>A compact neural pulse: four nodes joined by links with packets travelling along them.</summary>
     private void DrawAiThinking(Graphics graphics, float centerX, float centerY)
     {
-        var s = _compact ? 0.48f : 1f;
+        var s = _compact ? 0.36f : 1f;
         PointF[] nodes =
         [
             new(centerX - 46f * s, centerY + 4f * s),
