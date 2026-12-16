@@ -1,6 +1,6 @@
 # VoiceFlow
 
-[⬇️ **Descargar VoiceFlow Windows (ZIP portable)**](https://github.com/carlos-m/voiceflow-windows/releases/latest/download/VoiceFlow-Windows-0.1.4-portable.zip)
+[⬇️ **Descargar VoiceFlow Windows (ZIP portable)**](https://github.com/carlos-m/voiceflow-windows/releases/latest/download/VoiceFlow-Windows-0.1.5-portable.zip)
 
 - ZIP portable (~90 MB), Windows 10 19041+ x64.
 - Incluye .NET 10; no requiere instalar el runtime ni Visual Studio.
@@ -9,7 +9,7 @@
 - SHA-256 del ZIP: `4602fef83b98911f60d4f4bcf05c9659f961eb7c4598e3397c5ee0e1d1c1765d`
 
 > El enlace apunta a la release de este repositorio. El ZIP se publica como
-> `VoiceFlow-Windows-0.1.4-portable.zip` (ver `PUBLISHING.md`).
+> `VoiceFlow-Windows-0.1.5-portable.zip` (ver `PUBLISHING.md`).
 
 ¿Android? [Descargar VoiceFlow Android](https://github.com/carlos-m/voiceflow-android/releases/latest)
 
@@ -159,19 +159,24 @@ reports generated locally (not versioned).
   Speech.
 * **Spanish with English technical terms.** Settings → Speech → *Language handling* has three modes.
   **Fixed** is the original behaviour. **Mixed** forces the configured language and adds a bounded list
-  of English technical terms — built-ins such as commit, deploy, merge, pipeline, KPI, OKR and QBR,
-  plus the personal vocabulary from Settings → AI — to the Whisper decoder prompt, so “commit”,
+  of English technical terms — priority built-ins such as commit, deploy, merge, pipeline, KPI, OKR,
+  QBR, AI, Model and Tailscale, then the personal vocabulary from Settings → AI — to the Whisper
+  decoder prompt, so “commit”,
   “deploy” and “QBR” stay as spoken instead of becoming “camis”, “diploye” and “QVR”. **Automatic**
   lets Whisper detect the language per recording. On a synthetic Spanish SAPI sentence over three
   runs, Mixed kept 3/3 English terms and all Spanish anchors at ~0.54 s, versus 0/3 terms for the
   generic prompt at ~0.48–0.56 s; Automatic also kept 3/3 but cost ~0.70 s. The product default
   stays **Fixed**; the test machine's configuration was switched to **Mixed** because the measurement
-  supported it. The audio is local in every mode.
-* **Incremental transcription for long dictations.** From ~5 s onward, VoiceFlow cuts the recording
-  at natural pauses (600 ms of silence, never in the middle of a word) and transcribes each completed
-  chunk in the background while you keep speaking; a hard 10 s ceiling handles completely pause-free
+  supported it. In Mixed, priority built-ins and earlier personal terms win the bounded decoder
+  budget, so put the product names and acronyms you use most at the start of the vocabulary list.
+  The audio is local in every mode.
+* **Incremental transcription for long dictations.** From ~20 s onward, VoiceFlow cuts the recording
+  at natural pauses (700 ms of silence, never in the middle of a word) and transcribes each completed
+  chunk in the background while you keep speaking; a hard 30 s ceiling handles completely pause-free
   audio. When you stop, only the last phrase is left, then the full transcript goes to the AI in a
-  single request. Short dictations still take the direct one-shot path.
+  single request. Short dictations still take the direct one-shot path; very small chunks made
+  Whisper hallucinate outros and drop words, so the threshold stays at a full sentence. Trailing
+  silence is trimmed and bracketed non-speech artifacts are removed before correction.
 * **Locale-aware correction.** The correction request includes the configured speech locale (for
   example `es-ES`) and tells the model to use European Spanish vocabulary, spelling and punctuation.
   VoiceFlow never sends IP addresses, geolocation or device-region data.

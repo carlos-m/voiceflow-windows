@@ -416,6 +416,41 @@ public sealed class MockAndOpenCodeTests
     }
 
     [Fact]
+    public async Task OpenCodeGo_RetriesWithoutReasoningWhenModelRejectsNone()
+    {
+        var calls = 0;
+        var handler = new StubHttpHandler(_ =>
+        {
+            calls++;
+            if (calls == 1)
+            {
+                return StubHttpHandler.Json(
+                    """{"error":{"message":"Upstream request failed: [invalid_request_error] Model 'iceman-contributor-free' does not support reasoning_effort='none'; supported values: low, medium, high, xhigh, max."}}""",
+                    HttpStatusCode.BadRequest);
+            }
+            return StubHttpHandler.Json("""{"choices":[{"message":{"content":"ok"}}]}""");
+        });
+        var enhancer = new OpenCodeGoTextEnhancer(
+            new HttpClient(handler, disposeHandler: false),
+            OpenCodeGoTextEnhancer.DefaultBaseUrl,
+            "iceman-contributor-free",
+            "go-key",
+            "ses_stable",
+            inferenceAcknowledged: true);
+
+        var result = await enhancer.EnhanceAsync(
+            PromptComposer.Create("texto", TextEnhancementProfiles.Get(null)),
+            CancellationToken.None);
+
+        Assert.Equal("ok", result.Text);
+        Assert.Equal(2, handler.Requests.Count);
+        using var first = JsonDocument.Parse(handler.Requests[0].Body!);
+        Assert.Equal("none", first.RootElement.GetProperty("reasoning_effort").GetString());
+        using var second = JsonDocument.Parse(handler.Requests[1].Body!);
+        Assert.False(second.RootElement.TryGetProperty("reasoning_effort", out _));
+    }
+
+    [Fact]
     public async Task SamePrompt_IsSentToEveryProvider()
     {
         var openAiHandler = StubHttpHandler.Responding("""{"choices":[{"message":{"content":"ok"}}]}""");

@@ -135,21 +135,49 @@ public sealed class OpenCodeGoTextEnhancer : Http.HttpTextEnhancerBase
         }
 
         var stopwatch = Stopwatch.StartNew();
-        using var document = await PostJsonAsync(
-                _baseUrl + "/openai/v1/chat/completions",
-                payload,
-                ApplyHeaders,
-                cancellationToken)
-            .ConfigureAwait(false);
+        JsonDocument? document = null;
+        try
+        {
+            document = await PostJsonAsync(
+                    _baseUrl + "/openai/v1/chat/completions",
+                    payload,
+                    ApplyHeaders,
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (EnhancementException ex) when (
+            ex.HttpStatusCode == 400 && IsReasoningRejection(ex.Message))
+        {
+            // Some Go models (e.g. iceman-contributor-free) do not allow disabling reasoning.
+            // Drop the field and retry once so those models still work instead of failing every
+            // dictation.
+            Logger.Warn("OpenCode Go rejected reasoning_effort='none'; retrying without it.");
+            payload.Remove("reasoning_effort");
+            document = await PostJsonAsync(
+                    _baseUrl + "/openai/v1/chat/completions",
+                    payload,
+                    ApplyHeaders,
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+
         stopwatch.Stop();
 
-        var text = ExtractContent(document.RootElement);
-        if (string.IsNullOrWhiteSpace(text))
+        string text = string.Empty;
+        try
         {
-            throw new EnhancementException(
-                EnhancementErrorCode.InvalidResponse,
-                "OpenCode Go returned an empty correction.",
-                ProviderId);
+            text = ExtractContent(document!.RootElement) ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                throw new EnhancementException(
+                    EnhancementErrorCode.InvalidResponse,
+                    "OpenCode Go returned an empty correction.",
+                    ProviderId);
+            }
+        }
+        finally
+        {
+            document?.Dispose();
         }
 
         return new EnhancementResult(text, ProviderId, _model, stopwatch.Elapsed, request.Text.Length, text.Length);
@@ -295,12 +323,32 @@ public sealed class OpenCodeGoTextEnhancer : Http.HttpTextEnhancerBase
         if (!root.TryGetProperty("choices", out var choices)
             || choices.ValueKind != JsonValueKind.Array
             || choices.GetArrayLength() == 0
-            || !choices[0].TryGetProperty("message", out var message)
-            || !message.TryGetProperty("content", out var content))
+            || !choices[0].TryGetProperty("message", out var message))
         {
             return null;
         }
 
-        return content.ValueKind == JsonValueKind.String ? content.GetString() : null;
+        if (message.TryGetProperty("content", out var content)
+            && content.ValueKind == JsonValueKind.String
+            && !string.IsNullOrWhiteSpace(content.GetString()))
+        {
+            return content.GetString();
+        }
+
+        // Some reasoning models leave "content" null even when reasoning is allowed. Fall back to
+        // reasoning_content so the correction is not silently dropped.
+        if (message.TryGetProperty("reasoning_content", out var reasoning)
+            && reasoning.ValueKind == JsonValueKind.String)
+        {
+            return reasoning.GetString();
+        }
+
+        return null;
     }
+
+    private static bool IsReasoningRejection(string? message) =>
+        !string.IsNullOrWhiteSpace(message)
+        && (message.Contains("reasoning_effort", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("Thinking cannot be disabled", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("thinking", StringComparison.OrdinalIgnoreCase));
 }
